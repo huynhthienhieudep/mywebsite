@@ -6,6 +6,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>website gaming</title>
 
+  <script>
+  document.addEventListener("click", () => {
+    const music = document.getElementById("bgMusic");
+    music.play().catch(error => console.log("Audio error:", error));
+  }, { once: true });
+</script>
+</script>
   <style>
     * {
       box-sizing: border-box;
@@ -127,13 +134,27 @@
     left: 10%;
   }
 }
+
+.dummy-button {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 15px 30px;
+  font-size: 20px;
+  font-weight: bold;
+  color: white;
+  background: hotpink;
+  border: 3px solid white;
+  border-radius: 12px;
+  cursor: pointer;
+  z-index: 99999;
+}
   </style>
 </head>
 
 <body>
-    <audio autoplay loop>
-  <source src="assets/Tobu_Candyland.aac" type="audio/aac">
-  Your browser does not support audio.
+    <audio id="bgMusic" loop>
+  <source src="assets\Tobu_Candyland.mp3" type="audio/mpeg">
 </audio>
    <div class="bottom-left">
   <img src="assets/sigma-joker.gif" alt="Image">
@@ -144,6 +165,7 @@
   <div  class="box">
     <img src="assets/LogoQNU.svg" alt="Spinning image">
   </div>
+  <button class="dummy-button">CLICK HERE TO COOK!</button>
 
 </body>
 </html>
