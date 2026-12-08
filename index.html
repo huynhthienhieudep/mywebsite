@@ -27,11 +27,9 @@
       position: fixed;
       inset: -20%;
       z-index: -1;
-
       background-image: url("assets/qnuimage.jpg");
       background-size: cover;
       background-position: center;
-
       animation: backgroundMove 2s ease-in-out infinite alternate;
     }
 
@@ -77,23 +75,48 @@
       }
     }
 
+    /* Zigzag image */
     .zigzag {
       position: fixed;
       width: 300px;
       z-index: 10;
       animation: zigzagMove 5s linear infinite;
     }
-    .thanhnhan {
-      max-width: 5%;
-      max-height: 5%;
-      z-index: 2;
-    }
+
     .zigzag img {
       width: 100%;
       height: auto;
       display: block;
     }
 
+    @keyframes zigzagMove {
+      0% {
+        top: 10%;
+        left: 10%;
+      }
+
+      25% {
+        top: 40%;
+        left: 80%;
+      }
+
+      50% {
+        top: 70%;
+        left: 10%;
+      }
+
+      75% {
+        top: 40%;
+        left: 80%;
+      }
+
+      100% {
+        top: 10%;
+        left: 10%;
+      }
+    }
+
+    /* Bottom left image */
     .bottom-left {
       position: fixed;
       bottom: 10px;
@@ -108,29 +131,55 @@
       display: block;
     }
 
-    @keyframes zigzagMove {
-      0% {
-        top: 10%;
-        left: 10%;
+    /* Thanhnhan - top right stretch slop */
+    .thanhnhan {
+      position: fixed;
+      top: 3%;
+      right: 3%;
+
+      width: 8%;
+      max-width: 90px;
+      min-width: 35px;
+
+      z-index: 99999;
+      transform-origin: center;
+
+      animation: stretchSlop 1.2s ease-in-out infinite;
+    }
+
+    .thanhnhan img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    @keyframes stretchSlop {
+      0%, 100% {
+        transform: scale(1, 1) rotate(0deg);
       }
-      25% {
-        top: 40%;
-        left: 80%;
+
+      15% {
+        transform: scale(1.8, 0.5) rotate(10deg);
       }
-      50% {
-        top: 70%;
-        left: 10%;
+
+      30% {
+        transform: scale(0.5, 1.8) rotate(-10deg);
       }
-      75% {
-        top: 40%;
-        left: 80%;
+
+      45% {
+        transform: scale(1.5, 0.7) rotate(8deg);
       }
-      100% {
-        top: 10%;
-        left: 10%;
+
+      65% {
+        transform: scale(0.7, 1.4) rotate(-5deg);
+      }
+
+      85% {
+        transform: scale(1.2, 0.9) rotate(3deg);
       }
     }
 
+    /* Button */
     .dummy-button {
       position: fixed;
       top: 20px;
@@ -147,56 +196,65 @@
 
 <body>
 
-    <audio id="myAudio" src="assets/quiren.mp3"></audio>
+  <audio id="myAudio" src="assets/quiren.mp3"></audio>
 
-<audio id="bgMusic" loop>
-  <source src="assets/Tobu_Candyland.mp3" type="audio/mpeg">
-</audio>
+  <audio id="bgMusic" loop>
+    <source src="assets/Tobu_Candyland.mp3" type="audio/mpeg">
+  </audio>
 
-<script>
-  const music = document.getElementById("bgMusic");
-  const audio = document.getElementById("myAudio");
+  <script>
+    const music = document.getElementById("bgMusic");
+    const audio = document.getElementById("myAudio");
 
-  music.volume = 0.5;
-  audio.volume = 0.5;
+    music.volume = 0.5;
+    audio.volume = 0.5;
 
-  function playAudioAgain() {
-    audio.play().catch(error => {
-      console.log("Audio error:", error);
+    function playAudioAgain() {
+      audio.play().catch(error => {
+        console.log("Audio error:", error);
+      });
+    }
+
+    audio.addEventListener("ended", () => {
+      setTimeout(playAudioAgain, 10000);
     });
-  }
 
-  audio.addEventListener("ended", () => {
-    setTimeout(playAudioAgain, 10000);
-  });
+    document.addEventListener("click", () => {
+      music.play().catch(error => {
+        console.log("Background music error:", error);
+      });
 
-  document.addEventListener("click", () => {
-    // Background music starts immediately
-    music.play().catch(error => {
-      console.log("Background music error:", error);
-    });
-    playAudioAgain();
-    // Second audio starts after 10 seconds
-    setTimeout(playAudioAgain, 10000);
+      playAudioAgain();
 
-  }, { once: true });
-</script>
+      setTimeout(playAudioAgain, 10000);
 
-    <div class="bottom-left">
-      <img src="assets/sigma-joker.gif" alt="Image">
-    </div>
+    }, { once: true });
+  </script>
 
-    <div class="zigzag">
-      <img src="assets/14030352550084351972.png" alt="Zigzag image">
-    </div>
+  <!-- Bottom left -->
+  <div class="bottom-left">
+    <img src="assets/sigma-joker.gif" alt="Image">
+  </div>
 
-    <div class="box">
-      <img src="assets/LogoQNU.svg" alt="Spinning image">
-    </div>
-    <div class="thanhnhan">
-    <img src="assets/file_00000000c6d08211a469ab246c1b6c2d.png">
-    </div>
-    <button class="dummy-button">TAP ANYWHERE TO HEAR SOUND</button>
+  <!-- Zigzag -->
+  <div class="zigzag">
+    <img src="assets/14030352550084351972.png" alt="Zigzag image">
+  </div>
+
+  <!-- Spinning logo -->
+  <div class="box">
+    <img src="assets/LogoQNU.svg" alt="Spinning image">
+  </div>
+
+  <!-- Thanhnhan top right -->
+  <div class="thanhnhan">
+    <img src="assets/file_00000000c6d08211a469ab246c1b6c2d.png"
+         alt="Thanhnhan">
+  </div>
+
+  <button class="dummy-button">
+    TAP ANYWHERE TO HEAR SOUND
+  </button>
 
 </body>
 </html>
