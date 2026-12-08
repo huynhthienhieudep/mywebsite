@@ -1,0 +1,1188 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>隣の席の先輩は牛乳をくれる</title>
+
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap');
+
+:root {
+    --pink: #ee9dbf;
+    --deep-pink: #c96d98;
+    --cream: #fff8f5;
+    --dark: #493c45;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    background: #f8e9ed;
+    font-family: 'Noto Sans JP', sans-serif;
+    color: var(--dark);
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    outline: none;
+}
+
+#game {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #f8e9ed;
+}
+
+/* =========================
+   MENU
+========================= */
+
+#menu-screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    overflow: hidden;
+    background:
+        linear-gradient(
+            90deg,
+            rgba(255,248,245,.9),
+            rgba(255,248,245,.2)
+        ),
+        url("assets/jpclass1.jpg") center/cover no-repeat;
+}
+
+.menu-content {
+    position: absolute;
+    left: 8%;
+    top: 15%;
+    z-index: 5;
+    width: 48%;
+}
+
+.menu-title {
+    font-size: clamp(25px, 4vw, 48px);
+    font-weight: 700;
+    line-height: 1.5;
+    color: #754b60;
+    text-shadow: 0 3px 12px #fff;
+}
+
+.menu-subtitle {
+    margin-top: 12px;
+    font-size: clamp(12px, 1.5vw, 17px);
+    letter-spacing: 2px;
+    color: #a16d83;
+}
+
+/* MENU CHARACTER */
+
+.menu-character {
+    position: absolute;
+    right: 4%;
+    bottom: 0;
+    width: min(55%, 680px);
+    height: 95%;
+    object-fit: contain;
+    object-position: bottom;
+    z-index: 2;
+    pointer-events: none;
+    animation: characterEntrance 1.2s cubic-bezier(.16,1,.3,1) both;
+}
+
+@keyframes characterEntrance {
+    0% {
+        opacity: 0;
+        transform: translateX(100px) scale(1.2);
+    }
+    65% {
+        opacity: 1;
+        transform: translateX(-12px) scale(.96);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+}
+
+/* MENU BUTTONS */
+
+#menu-buttons {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    margin-top: 65px;
+}
+
+.menu-button {
+    min-width: 220px;
+    padding: 14px 25px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,.9);
+    background: rgba(255,255,255,.72);
+    color: #80556a;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-align: left;
+    box-shadow: 0 5px 18px rgba(120,70,90,.1);
+    backdrop-filter: blur(8px);
+    transition:
+        background .2s,
+        box-shadow .2s,
+        color .2s;
+}
+
+.menu-button:hover {
+    background: rgba(238,157,191,.9);
+    color: white;
+    box-shadow: 0 0 22px rgba(238,157,191,.45);
+}
+
+/* POP ANIMATION */
+
+.menu-pop {
+    opacity: 0;
+    transform: scale(0);
+    transform-origin: left center;
+    animation: menuPop .65s cubic-bezier(
+        .175, .885, .32, 1.45
+    ) forwards;
+}
+
+.menu-title.menu-pop {
+    animation-delay: .15s;
+}
+
+.menu-subtitle.menu-pop {
+    animation-delay: .3s;
+}
+
+#menu-buttons .menu-button:nth-child(1) {
+    animation-delay: .45s;
+}
+
+#menu-buttons .menu-button:nth-child(2) {
+    animation-delay: .6s;
+}
+
+#menu-buttons .menu-button:nth-child(3) {
+    animation-delay: .75s;
+}
+
+@keyframes menuPop {
+    0% {
+        opacity: 0;
+        transform: scale(0);
+    }
+    45% {
+        opacity: 1;
+        transform: scale(1.18);
+    }
+    65% {
+        transform: scale(.92);
+    }
+    82% {
+        transform: scale(1.06);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* =========================
+   GAME SCREEN
+========================= */
+
+#game-screen {
+    position: absolute;
+    inset: 0;
+    display: none;
+    background: url("assets/images.jpg") center/cover no-repeat;
+}
+
+#game-character {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    height: 95%;
+    max-width: 90%;
+    object-fit: contain;
+    object-position: bottom;
+    pointer-events: none;
+}
+
+/* STATUS */
+
+#status-bar {
+    position: absolute;
+    top: 20px;
+    right: 25px;
+    z-index: 5;
+    padding: 10px 18px;
+    border-radius: 30px;
+    background: rgba(255,255,255,.8);
+    color: #a45d7d;
+    font-size: 13px;
+    backdrop-filter: blur(8px);
+}
+
+#affection-value {
+    font-weight: 700;
+    margin-left: 8px;
+}
+
+/* DIALOGUE BOX */
+
+#dialogue-box {
+    position: absolute;
+    bottom: 3%;
+    left: 4%;
+    width: 92%;
+    min-height: 190px;
+    padding: 25px 30px;
+    border: 2px solid rgba(255,255,255,.85);
+    border-radius: 16px;
+    background: rgba(255,248,250,.9);
+    box-shadow: 0 8px 30px rgba(70,40,55,.15);
+    backdrop-filter: blur(12px);
+    z-index: 10;
+}
+
+#speaker-name {
+    display: inline-block;
+    margin-bottom: 12px;
+    padding: 5px 20px;
+    border-radius: 20px;
+    background: var(--pink);
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+#dialogue-text {
+    min-height: 55px;
+    font-size: clamp(15px, 1.7vw, 19px);
+    line-height: 1.9;
+    color: #59434e;
+    white-space: pre-wrap;
+}
+
+#dialogue-hint {
+    position: absolute;
+    right: 25px;
+    bottom: 12px;
+    color: #c28ca3;
+    font-size: 11px;
+    animation: blink 1.2s infinite;
+}
+
+@keyframes blink {
+    50% { opacity: .25; }
+}
+
+/* CHOICES */
+
+#choices {
+    position: absolute;
+    bottom: 215px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(520px, 85%);
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 20;
+}
+
+.choice-button {
+    padding: 13px 20px;
+    border: 1px solid white;
+    border-radius: 9px;
+    background: rgba(255,255,255,.94);
+    color: #8b5870;
+    font-size: 14px;
+    box-shadow: 0 4px 15px rgba(70,40,55,.12);
+    transition: .2s;
+    animation: menuPop .4s both;
+}
+
+.choice-button:hover {
+    background: var(--pink);
+    color: white;
+}
+
+/* GAME CONTROLS */
+
+#game-controls {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    display: flex;
+    gap: 8px;
+    z-index: 30;
+}
+
+.control-button {
+    padding: 9px 14px;
+    border-radius: 20px;
+    background: rgba(255,255,255,.8);
+    color: #95627a;
+    font-size: 12px;
+    transition: .2s;
+}
+
+.control-button:hover {
+    background: var(--pink);
+    color: white;
+}
+
+/* PANELS */
+
+.panel {
+    position: absolute;
+    inset: 10%;
+    z-index: 50;
+    display: none;
+    padding: 25px;
+    border-radius: 15px;
+    background: rgba(255,248,250,.97);
+    box-shadow: 0 10px 40px rgba(50,20,35,.2);
+    overflow-y: auto;
+}
+
+.panel h2 {
+    margin-bottom: 20px;
+    color: #a45d7d;
+}
+
+.panel-close {
+    position: absolute;
+    top: 15px;
+    right: 18px;
+    padding: 7px 13px;
+    border-radius: 20px;
+    background: var(--pink);
+    color: white;
+}
+
+#log-content {
+    line-height: 1.9;
+    font-size: 14px;
+}
+
+.log-entry {
+    padding: 10px 0;
+    border-bottom: 1px solid #f0dce5;
+}
+
+#settings-panel label {
+    display: block;
+    margin: 18px 0;
+    font-size: 14px;
+}
+
+#settings-panel input {
+    margin-left: 10px;
+}
+
+/* FADE */
+
+.fade-in {
+    animation: fadeIn .6s ease both;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
+    .menu-content {
+        left: 7%;
+        top: 12%;
+        width: 80%;
+    }
+
+    .menu-character {
+        right: -12%;
+        width: 80%;
+        height: 75%;
+    }
+
+    #menu-buttons {
+        margin-top: 35px;
+        gap: 10px;
+    }
+
+    .menu-button {
+        min-width: 190px;
+        padding: 12px 18px;
+        font-size: 13px;
+    }
+
+    #dialogue-box {
+        bottom: 2%;
+        left: 3%;
+        width: 94%;
+        min-height: 170px;
+        padding: 18px;
+    }
+
+    #dialogue-text {
+        font-size: 14px;
+    }
+
+    #choices {
+        bottom: 190px;
+    }
+
+    #game-controls {
+        top: 10px;
+        left: 10px;
+        gap: 5px;
+    }
+
+    .control-button {
+        padding: 7px 10px;
+        font-size: 10px;
+    }
+}
+
+#beta-popup {
+    position: absolute;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(35, 20, 30, 0.45);
+    backdrop-filter: blur(5px);
+}
+
+.beta-box {
+    width: min(380px, 85%);
+    padding: 30px;
+    border-radius: 16px;
+    background: #fff8fa;
+    text-align: center;
+    box-shadow: 0 15px 50px rgba(0,0,0,.2);
+    animation: menuPop .65s cubic-bezier(.175,.885,.32,1.45) both;
+}
+
+.beta-tag {
+    display: inline-block;
+    padding: 5px 15px;
+    margin-bottom: 15px;
+    border-radius: 20px;
+    background: #ee9dbf;
+    color: white;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+.beta-box h2 {
+    margin-bottom: 15px;
+    color: #a45d7d;
+    font-size: 21px;
+}
+
+.beta-box p {
+    margin: 10px 0;
+    color: #806575;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.beta-box button {
+    margin-top: 20px;
+    padding: 11px 45px;
+    border-radius: 25px;
+    background: #ee9dbf;
+    color: white;
+    font-weight: 700;
+    letter-spacing: 2px;
+    transition: .2s;
+}
+
+.beta-box button:hover {
+    background: #c96d98;
+    transform: scale(1.08);
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+    <div id="beta-popup">
+    <div class="beta-box">
+        <div class="beta-tag">BETA VERSION</div>
+
+        <h2>お知らせ / NOTICE</h2>
+
+        <p>
+            This game is currently in Beta.
+        </p>
+
+        <p>
+            一部の機能や内容は未完成です。
+        </p>
+
+        <button onclick="closeBetaPopup()">OK</button>
+    </div>
+</div>
+
+    <!-- MAIN MENU -->
+
+    <section id="menu-screen">
+
+        <div class="menu-content">
+            <h1 class="menu-title menu-pop">
+                隣の席の先輩は牛乳をくれる
+            </h1>
+
+            <p class="menu-subtitle menu-pop">
+                My Senpai Next Door Gives Me Milk
+            </p>
+
+            <div id="menu-buttons">
+                <button class="menu-button menu-pop" onclick="newGame()">
+                    はじめから / NEW GAME
+                </button>
+
+                <button class="menu-button menu-pop" onclick="continueGame()">
+                    つづきから / CONTINUE
+                </button>
+
+                <button class="menu-button menu-pop" onclick="openSettings()">
+                    設定 / SETTINGS
+                </button>
+            </div>
+        </div>
+
+        <img
+            class="menu-character"
+            src="assets/senpai.png"
+            alt="Senpai"
+        >
+
+    </section>
+
+    <!-- GAME SCREEN -->
+
+    <section id="game-screen">
+
+        <div id="game-controls">
+            <button class="control-button" onclick="saveGame()">SAVE</button>
+            <button class="control-button" onclick="loadGame()">LOAD</button>
+            <button class="control-button" onclick="toggleAuto()">AUTO</button>
+            <button class="control-button" onclick="openLog()">LOG</button>
+            <button class="control-button" onclick="backToMenu()">MENU</button>
+        </div>
+
+        <div id="status-bar">
+            AFFECTION
+            <span id="affection-value">0</span>
+        </div>
+
+        <img
+            id="game-character"
+            src="assets/senpai.png"
+            alt="Senpai"
+        >
+
+        <div id="choices"></div>
+
+        <div id="dialogue-box" onclick="advanceDialogue()">
+            <div id="speaker-name">先輩 / SENPAI</div>
+            <div id="dialogue-text"></div>
+            <div id="dialogue-hint">CLICK TO CONTINUE ▼</div>
+        </div>
+
+    </section>
+
+    <!-- SETTINGS -->
+
+    <div id="settings-panel" class="panel">
+        <button class="panel-close" onclick="closePanels()">CLOSE</button>
+        <h2>設定 / SETTINGS</h2>
+
+        <label>
+            BGM VOLUME
+            <input id="bgm-volume" type="range" min="0" max="1" step=".1" value=".5">
+        </label>
+
+        <label>
+            SFX VOLUME
+            <input id="sfx-volume" type="range" min="0" max="1" step=".1" value=".7">
+        </label>
+
+        <label>
+            TEXT SPEED
+            <input id="text-speed" type="range" min="10" max="100" step="5" value="35">
+        </label>
+
+        <button class="menu-button" onclick="closePanels()">DONE</button>
+    </div>
+
+    <!-- LOG -->
+
+    <div id="log-panel" class="panel">
+        <button class="panel-close" onclick="closePanels()">CLOSE</button>
+        <h2>会話履歴 / DIALOGUE LOG</h2>
+        <div id="log-content"></div>
+    </div>
+
+</div>
+
+<script>
+/* =========================
+   ASSETS
+========================= */
+
+const AUDIO = {
+    menuBGM: "assets/alex-morgan-anime-opening-emotional-journey.mp3",
+    gameBGM: "assets/andriih-cartoon-cartoons-animation-590643.mp3",
+    click: "assets/matthewvakaliuk73627-mouse-click-290204.mp3",
+    entrance: "assets/quiren.mp3",
+    dialogue: "assets/universfield-whistle-slide-down-04-352454.mp3"
+};
+
+const audio = {
+    menuBGM: new Audio(AUDIO.menuBGM),
+    gameBGM: new Audio(AUDIO.gameBGM),
+    click: new Audio(AUDIO.click),
+    entrance: new Audio(AUDIO.entrance),
+    dialogue: new Audio(AUDIO.dialogue)
+};
+
+audio.menuBGM.loop = true;
+audio.gameBGM.loop = true;
+
+let bgmVolume = 0.5;
+let sfxVolume = 0.7;
+
+function updateVolumes() {
+    audio.menuBGM.volume = bgmVolume;
+    audio.gameBGM.volume = bgmVolume;
+
+    audio.click.volume = sfxVolume;
+    audio.entrance.volume = sfxVolume;
+    audio.dialogue.volume = sfxVolume;
+}
+
+function playSound(name) {
+    try {
+        audio[name].currentTime = 0;
+        audio[name].play().catch(() => {});
+    } catch (error) {}
+}
+
+function playBGM(name) {
+    const other = name === "menuBGM" ? "gameBGM" : "menuBGM";
+
+    audio[other].pause();
+    audio[name].play().catch(() => {});
+}
+
+document.addEventListener("pointerdown", function unlockAudio() {
+    updateVolumes();
+    playBGM("menuBGM");
+    document.removeEventListener("pointerdown", unlockAudio);
+});
+
+/* =========================
+   STORY DATA
+========================= */
+
+const story = [
+    {
+        speaker: "主人公 / YOU",
+        text: "今日も、いつもの席に座る。",
+        character: "assets/senpai.png"
+    },
+    {
+        speaker: "主人公 / YOU",
+        text: "隣の席には、いつも優しい先輩がいる。"
+    },
+    {
+        speaker: "先輩 / SENPAI",
+        text: "おはよう。今日も早いね。"
+    },
+    {
+        speaker: "主人公 / YOU",
+        text: "おはようございます、先輩。"
+    },
+    {
+        speaker: "先輩 / SENPAI",
+        text: "はい、これ。今日も牛乳を持ってきたよ。"
+    },
+    {
+        speaker: "主人公 / YOU",
+        text: "えっ、またですか？"
+    },
+    {
+        speaker: "先輩 / SENPAI",
+        text: "うん。君に飲んでほしくて。"
+    },
+    {
+        speaker: "主人公 / YOU",
+        text: "先輩はどうして、いつも私に牛乳をくれるんですか？"
+    },
+    {
+        speaker: "先輩 / SENPAI",
+        text: "それは……君のことが気になるから、かな。"
+    },
+    {
+        speaker: "主人公 / YOU",
+        text: "先輩……。"
+    },
+    {
+        speaker: "先輩 / SENPAI",
+        text: "ふふ。そんな顔をしないで。"
+    },
+    {
+        speaker: "先輩 / SENPAI",
+        text: "ところで、今日はどの牛乳がいい？"
+    },
+    {
+        speaker: "主人公 / YOU",
+        text: "今日は……"
+    },
+    {
+        speaker: "先輩 / SENPAI",
+        text: "好きなものを選んでいいよ。"
+    },
+    {
+        speaker: "主人公 / YOU",
+        text: "先輩、ありがとうございます。"
+    }
+];
+
+const choiceData = {
+    13: [
+        {
+            text: "普通の牛乳がいいです。",
+            affection: 1,
+            next: 14
+        },
+        {
+            text: "先輩と同じものがいいです。",
+            affection: 3,
+            next: 14
+        },
+        {
+            text: "先輩のおすすめがいいです。",
+            affection: 2,
+            next: 14
+        }
+    ]
+};
+
+/* =========================
+   GAME STATE
+========================= */
+
+let currentLine = 0;
+let affection = 0;
+let isTyping = false;
+let autoMode = false;
+let typingTimer = null;
+let autoTimer = null;
+let displayedText = "";
+let textIndex = 0;
+let dialogueHistory = [];
+
+let textSpeed = 35;
+
+const menuScreen = document.getElementById("menu-screen");
+const gameScreen = document.getElementById("game-screen");
+const dialogueText = document.getElementById("dialogue-text");
+const speakerName = document.getElementById("speaker-name");
+const choicesElement = document.getElementById("choices");
+const affectionValue = document.getElementById("affection-value");
+
+/* =========================
+   GAME START
+========================= */
+
+function newGame() {
+    playSound("click");
+
+    currentLine = 0;
+    affection = 0;
+    dialogueHistory = [];
+
+    menuScreen.style.display = "none";
+    gameScreen.style.display = "block";
+
+    playBGM("gameBGM");
+    playSound("entrance");
+
+    document.getElementById("game-character").src =
+        "assets/senpai.png";
+
+    updateAffection();
+    showDialogue();
+}
+
+function continueGame() {
+    playSound("click");
+
+    const saved = localStorage.getItem("milkSenpaiSave");
+
+    if (!saved) {
+        newGame();
+        return;
+    }
+
+    const data = JSON.parse(saved);
+
+    currentLine = data.currentLine ?? 0;
+    affection = data.affection ?? 0;
+    dialogueHistory = data.dialogueHistory ?? [];
+
+    menuScreen.style.display = "none";
+    gameScreen.style.display = "block";
+
+    playBGM("gameBGM");
+    updateAffection();
+    showDialogue();
+}
+
+/* =========================
+   DIALOGUE SYSTEM
+========================= */
+
+function showDialogue() {
+    clearInterval(typingTimer);
+    clearTimeout(autoTimer);
+
+    choicesElement.style.display = "none";
+    choicesElement.innerHTML = "";
+
+    if (currentLine >= story.length) {
+        showEnding();
+        return;
+    }
+
+    const line = story[currentLine];
+
+    speakerName.textContent = line.speaker;
+    displayedText = line.text;
+    textIndex = 0;
+
+    dialogueText.textContent = "";
+    isTyping = true;
+
+    typingTimer = setInterval(() => {
+        if (textIndex < displayedText.length) {
+            dialogueText.textContent += displayedText.charAt(textIndex);
+            textIndex++;
+
+            if (textIndex % 3 === 0) {
+                playSound("dialogue");
+            }
+        } else {
+            finishTyping();
+        }
+    }, textSpeed);
+}
+
+function finishTyping() {
+    clearInterval(typingTimer);
+
+    dialogueText.textContent = displayedText;
+    isTyping = false;
+
+    if (currentLine === 13 && choiceData[currentLine]) {
+        showChoices(choiceData[currentLine]);
+        return;
+    }
+
+    if (autoMode) {
+        autoTimer = setTimeout(() => {
+            advanceDialogue();
+        }, 1800);
+    }
+}
+
+function advanceDialogue() {
+    if (gameScreen.style.display === "none") return;
+    if (choicesElement.style.display === "flex") return;
+
+    if (isTyping) {
+        finishTyping();
+        return;
+    }
+
+    clearTimeout(autoTimer);
+
+    const line = story[currentLine];
+
+    if (line) {
+        dialogueHistory.push({
+            speaker: line.speaker,
+            text: line.text
+        });
+    }
+
+    currentLine++;
+    playSound("click");
+    showDialogue();
+}
+
+/* =========================
+   CHOICES
+========================= */
+
+function showChoices(choices) {
+    choicesElement.innerHTML = "";
+    choicesElement.style.display = "flex";
+
+    choices.forEach((choice, index) => {
+        const button = document.createElement("button");
+
+        button.className = "choice-button";
+        button.textContent = choice.text;
+        button.style.animationDelay = `${index * 0.1}s`;
+
+        button.onclick = () => {
+            affection += choice.affection;
+            currentLine = choice.next;
+
+            dialogueHistory.push({
+                speaker: "主人公 / YOU",
+                text: choice.text
+            });
+
+            updateAffection();
+            choicesElement.style.display = "none";
+
+            playSound("click");
+            showDialogue();
+        };
+
+        choicesElement.appendChild(button);
+    });
+}
+
+/* =========================
+   AFFECTION
+========================= */
+
+function updateAffection() {
+    affectionValue.textContent = affection;
+}
+
+/* =========================
+   SAVE / LOAD
+========================= */
+
+function saveGame() {
+    const data = {
+        currentLine,
+        affection,
+        dialogueHistory
+    };
+
+    localStorage.setItem("milkSenpaiSave", JSON.stringify(data));
+
+    playSound("click");
+    alert("セーブしました！ / GAME SAVED!");
+}
+
+function loadGame() {
+    const saved = localStorage.getItem("milkSenpaiSave");
+
+    if (!saved) {
+        alert("セーブデータがありません。 / NO SAVE DATA.");
+        return;
+    }
+
+    const data = JSON.parse(saved);
+
+    currentLine = data.currentLine ?? 0;
+    affection = data.affection ?? 0;
+    dialogueHistory = data.dialogueHistory ?? [];
+
+    updateAffection();
+    showDialogue();
+
+    playSound("click");
+}
+
+/* =========================
+   AUTO MODE
+========================= */
+
+function toggleAuto() {
+    autoMode = !autoMode;
+
+    playSound("click");
+
+    if (autoMode && !isTyping && choicesElement.style.display !== "flex") {
+        autoTimer = setTimeout(advanceDialogue, 1800);
+    }
+
+    if (!autoMode) {
+        clearTimeout(autoTimer);
+    }
+}
+
+/* =========================
+   LOG
+========================= */
+
+function openLog() {
+    playSound("click");
+
+    const panel = document.getElementById("log-panel");
+    const content = document.getElementById("log-content");
+
+    content.innerHTML = "";
+
+    dialogueHistory.forEach(entry => {
+        const div = document.createElement("div");
+        div.className = "log-entry";
+
+        const speaker = document.createElement("strong");
+        speaker.textContent = entry.speaker;
+
+        const text = document.createElement("p");
+        text.textContent = entry.text;
+
+        div.appendChild(speaker);
+        div.appendChild(text);
+        content.appendChild(div);
+    });
+
+    panel.style.display = "block";
+}
+
+function openSettings() {
+    playSound("click");
+    document.getElementById("settings-panel").style.display = "block";
+}
+
+function closePanels() {
+    document.querySelectorAll(".panel").forEach(panel => {
+        panel.style.display = "none";
+    });
+}
+
+/* =========================
+   SETTINGS
+========================= */
+
+document.getElementById("bgm-volume").addEventListener("input", event => {
+    bgmVolume = Number(event.target.value);
+    updateVolumes();
+});
+
+document.getElementById("sfx-volume").addEventListener("input", event => {
+    sfxVolume = Number(event.target.value);
+    updateVolumes();
+});
+
+document.getElementById("text-speed").addEventListener("input", event => {
+    textSpeed = Number(event.target.value);
+
+    if (isTyping) {
+        showDialogue();
+    }
+});
+
+/* =========================
+   ENDING
+========================= */
+
+function showEnding() {
+    speakerName.textContent = "END / エンディング";
+
+    if (affection >= 3) {
+        dialogueText.textContent =
+            "先輩は優しく微笑んだ。\n\n「これからも、毎日一緒に飲もうね。」";
+    } else {
+        dialogueText.textContent =
+            "先輩はいつものように微笑んだ。\n\n「明日も牛乳を持ってくるね。」";
+    }
+
+    isTyping = false;
+    choicesElement.style.display = "none";
+}
+
+/* =========================
+   RETURN TO MENU
+========================= */
+
+function backToMenu() {
+    playSound("click");
+
+    clearInterval(typingTimer);
+    clearTimeout(autoTimer);
+
+    autoMode = false;
+
+    gameScreen.style.display = "none";
+    menuScreen.style.display = "flex";
+
+    playBGM("menuBGM");
+}
+
+/* =========================
+   KEYBOARD
+========================= */
+
+document.addEventListener("keydown", event => {
+    if (event.code === "Space" || event.code === "Enter") {
+        if (gameScreen.style.display !== "none") {
+            advanceDialogue();
+        }
+    }
+
+    if (event.code === "Escape") {
+        closePanels();
+    }
+});
+
+/* INITIALIZATION */
+
+updateVolumes();
+</script>
+<script>
+function closeBetaPopup() {
+    const popup = document.getElementById("beta-popup");
+
+    popup.style.opacity = "0";
+    popup.style.transition = "opacity .3s";
+
+    setTimeout(() => {
+        popup.style.display = "none";
+    }, 300);
+
+    playSound("click");
+}
+</script>
+</body>
+</html>
